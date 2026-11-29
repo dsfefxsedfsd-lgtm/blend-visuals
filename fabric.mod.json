@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "blendvisuals",
+  "version": "1.0.0",
+  "name": "Blend Visuals",
+  "description": "Client-side HUD and cosmetic effects.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.blend.BlendVisuals"] },
+  "mixins": ["blendvisuals.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
