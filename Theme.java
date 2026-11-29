@@ -1,6 +1,7 @@
 package dev.blend;
 
 public enum Theme {
+    MONO("Mono", 0xFFFFFF, 0x8A8A90),
     PULSE("Pulse", 0xFF4FA3, 0x8B5CF6),
     SYSTEM("System", 0x38BDF8, 0x2563EB),
     VORTEX("Vortex", 0xA855F7, 0x22D3EE),

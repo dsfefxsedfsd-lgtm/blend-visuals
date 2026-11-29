@@ -14,6 +14,7 @@ public enum Module {
     TRAIL("След за игроком", Category.EFFECTS, false, 0, 0),
     HIT_PARTICLES("Частицы удара", Category.EFFECTS, true, 0, 0),
     AURA("Орбита вокруг игрока", Category.EFFECTS, false, 0, 0),
+    LAND_DUST("Пыль при приземлении", Category.EFFECTS, true, 0, 0),
 
     CROSSHAIR("Свой прицел", Category.VIEW, true, 0, 0),
     VIEW_MODEL("Положение рук", Category.VIEW, false, 0, 0);

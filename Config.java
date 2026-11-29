@@ -13,7 +13,8 @@ import java.util.Map;
 public final class Config {
     public Map<String, Boolean> enabled = new HashMap<>();
     public Map<String, int[]> positions = new HashMap<>();
-    public Theme theme = Theme.PULSE;
+    public Theme theme = Theme.MONO;
+    public int version;
     public float handX = 0.10f, handY = -0.05f, handZ = -0.10f;
     public int crosshairSize = 5, crosshairGap = 3;
 
@@ -39,7 +40,9 @@ public final class Config {
         }
         if (instance.enabled == null) instance.enabled = new HashMap<>();
         if (instance.positions == null) instance.positions = new HashMap<>();
-        if (instance.theme == null) instance.theme = Theme.PULSE;
+        // Обновление с первой версии: один раз включаем новую чёрно-белую тему.
+        if (instance.theme == null || instance.version < 2) instance.theme = Theme.MONO;
+        instance.version = 2;
     }
 
     public static void save() {

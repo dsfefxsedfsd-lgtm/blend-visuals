@@ -162,7 +162,8 @@ public final class Hud {
     private static void key(DrawContext c, KeyBinding k, String label, int x, int y, int w, int h) {
         boolean down = k.isPressed();
         Draw.round(c, x, y, w, h, 4, down ? Config.get().theme.color(x / 150f) : Draw.BG);
-        Draw.text(c, label, x + (w - Draw.width(label)) / 2, y + (h - 8) / 2, Draw.WHITE);
+        int textColor = down ? Draw.on(Config.get().theme.color(x / 150f)) : Draw.WHITE;
+        Draw.text(c, label, x + (w - Draw.width(label)) / 2, y + (h - 8) / 2, textColor);
     }
 
     private static void targetHud(DrawContext c, MinecraftClient mc, long now, float dt, int sw, int sh) {

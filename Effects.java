@@ -3,6 +3,7 @@ package dev.blend;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
+import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.math.Vec3d;
@@ -25,6 +26,7 @@ public final class Effects {
     private static ClientWorld lastWorld;
     private static boolean wasOnGround = true;
     private static float angle;
+    private static double fallSpeed;
 
     private static DustParticleEffect dust(float offset, float scale) {
         return new DustParticleEffect(Config.get().theme.color(offset) & 0xFFFFFF, scale);
@@ -41,6 +43,13 @@ public final class Effects {
         boolean onGround = p.isOnGround();
         if (Module.JUMP_CIRCLE.on() && wasOnGround && !onGround && p.getVelocity().y > 0.1) {
             RINGS.add(new Ring(new Vec3d(p.getX(), p.prevY + 0.05, p.getZ())));
+        }
+        if (onGround) {
+            // Приземление после заметного падения поднимает крошку блока под ногами.
+            if (Module.LAND_DUST.on() && !wasOnGround && fallSpeed < -0.35) land(mc, -fallSpeed);
+            fallSpeed = 0;
+        } else {
+            fallSpeed = Math.min(fallSpeed, p.getVelocity().y);
         }
         wasOnGround = onGround;
 
@@ -81,16 +90,40 @@ public final class Effects {
         }
     }
 
+    private static void land(MinecraftClient mc, double speed) {
+        var p = mc.player;
+        var ground = mc.world.getBlockState(p.getBlockPos().down());
+        if (ground.isAir()) ground = mc.world.getBlockState(p.getBlockPos());
+        if (ground.isAir()) return;
+        var crumbs = new BlockStateParticleEffect(ParticleTypes.BLOCK, ground);
+        var random = mc.world.random;
+        int count = (int) Math.min(60, 15 + speed * 30);
+        for (int i = 0; i < count; i++) {
+            double a = random.nextDouble() * Math.PI * 2;
+            double r = 0.2 + random.nextDouble() * 0.7;
+            double x = p.getX() + Math.cos(a) * r, z = p.getZ() + Math.sin(a) * r;
+            mc.world.addParticle(crumbs, x, p.getY() + 0.1, z, Math.cos(a), 0.4, Math.sin(a));
+            if (i % 3 == 0) {
+                mc.world.addParticle(ParticleTypes.POOF, x, p.getY() + 0.1, z,
+                        Math.cos(a) * 0.06, 0.01, Math.sin(a) * 0.06);
+            }
+        }
+    }
+
     public static void hit(MinecraftClient mc, Entity entity) {
         if (!Module.HIT_PARTICLES.on() || mc.world == null) return;
         double y = entity.getY() + entity.getHeight() * 0.6;
         var random = mc.world.random;
-        for (int i = 0; i < 14; i++) {
-            mc.world.addParticle(ParticleTypes.END_ROD, entity.getX(), y, entity.getZ(),
-                    random.nextGaussian() * 0.12, random.nextGaussian() * 0.12, random.nextGaussian() * 0.12);
-            mc.world.addParticle(dust(i / 14f, 1.1f),
-                    entity.getX() + random.nextGaussian() * 0.3, y + random.nextGaussian() * 0.3,
-                    entity.getZ() + random.nextGaussian() * 0.3, 0, 0, 0);
+        // Разлетающиеся искры, осколки удара и редкие белые вспышки.
+        for (int i = 0; i < 18; i++) {
+            mc.world.addParticle(ParticleTypes.ELECTRIC_SPARK, entity.getX(), y, entity.getZ(),
+                    random.nextGaussian() * 0.8, random.nextGaussian() * 0.8, random.nextGaussian() * 0.8);
+            mc.world.addParticle(ParticleTypes.CRIT, entity.getX(), y, entity.getZ(),
+                    random.nextGaussian() * 0.35, random.nextDouble() * 0.4, random.nextGaussian() * 0.35);
+            if (i % 3 == 0) {
+                mc.world.addParticle(ParticleTypes.END_ROD, entity.getX(), y, entity.getZ(),
+                        random.nextGaussian() * 0.08, random.nextGaussian() * 0.08, random.nextGaussian() * 0.08);
+            }
         }
     }
 }
